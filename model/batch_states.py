@@ -56,7 +56,10 @@ class OnHandState(BatchState):
     """На складе: участвует в свободном остатке (FR-06)."""
 
     def reserve(self, order_ref: str, author_id: int) -> None:
-        self._batch._transition(ReservedState(self._batch, order_ref, author_id))
+    if not order_ref or not order_ref.strip():
+        raise ValueError("Ссылка на заказ обязательна (FR-04)")
+    self._batch._transition_to(
+        ReservedState(order_ref, author_id))
 
     def ship(self, author_id: int) -> None:
         self._batch._transition(ShippedState(self._batch))
