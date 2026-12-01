@@ -47,3 +47,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+subject.attach(LowStockLogger("stock_log.txt"))

@@ -42,3 +42,20 @@ class ReorderNotifier(IStockObserver):
                 f"ДОЗАКАЗ: ячейка {event.location_code}, остаток {event.new_qty} "
                 f"< минимума {self._threshold}"
             )
+
+
+class LowStockLogger:
+    """Наблюдатель: пишет все события изменения остатков в файл-журнал.
+
+    Отдельно от ReorderNotifier: тот следит за порогом (FR-11),
+    этот ведёт аудиторский след всех движений товара.
+    """
+
+    def __init__(self, log_path: str = "stock_log.txt") -> None:
+        self._log_path = log_path
+
+    def on_stock_changed(self, event: StockLevelChangedEvent) -> None:
+        line = (f"{event.location_code}: {event.old_qty} -> {event.new_qty} "
+                f"{'НИЖЕ МИНИМУМА!' if event.new_qty < event.threshold else ''}\n")
+        with open(self._log_path, "a", encoding="utf-8") as f:
+            f.write(line)
