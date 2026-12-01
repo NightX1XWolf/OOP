@@ -83,6 +83,12 @@ class SmokeTest(unittest.TestCase):
         with self.assertRaises(InvalidStateTransition):
             batch.accept()
 
+    def test_reserve_requires_order_ref(self):
+        batch = make_on_hand_batch()
+        with self.assertRaises(ValueError):
+            batch.reserve("", author_id=1)   # пустая ссылка — отказ
+        self.assertEqual(batch.state.__class__.__name__, "OnHandState")
+
 
 if __name__ == "__main__":
     unittest.main()
