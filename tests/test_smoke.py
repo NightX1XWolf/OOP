@@ -83,6 +83,15 @@ class SmokeTest(unittest.TestCase):
         with self.assertRaises(InvalidStateTransition):
             batch.accept()
 
+def test_reserve_requires_order_ref_FR04(self):
+    receipt = ReceiptFactory().create_document("PR-7", 7, warehouse=self.warehouse)
+    receipt.add_line(self.item, 10)
+    receipt.post(7)
+    batch = receipt.created_batches[0]
+    with self.assertRaises(ValueError):
+        batch.reserve("", 7)   # пустая ссылка — отказ (FR-04)
+    self.assertIsInstance(batch.state, OnHandState)
+
 
 if __name__ == "__main__":
     unittest.main()
